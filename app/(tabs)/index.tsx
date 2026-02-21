@@ -1,98 +1,222 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React from "react";
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const user = {
+    avatar: "https://i.pravatar.cc/200",
+    level: 7,
+    xp: 1240,
+    nextLevelXp: 2000,
+  };
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const recent = [
+    { id: "1", title: "Visited a new country", xp: 50 },
+    { id: "2", title: "Read a full book", xp: 20 },
+    { id: "3", title: "Ran 5 km", xp: 30 },
+  ];
+
+  const categories = [
+    { id: "1", name: "Travel", progress: "23/54" },
+    { id: "2", name: "Skills", progress: "10/40" },
+    { id: "3", name: "Fitness", progress: "7/30" },
+  ];
+
+  const xpProgress = user.xp / user.nextLevelXp;
+
+  return (
+    <ScrollView style={styles.container}>
+      {/* HEADER */}
+      <View style={styles.header}>
+        <Image source={{ uri: user.avatar }} style={styles.avatar} />
+
+        <View style={styles.headerInfo}>
+          <Text style={styles.levelText}>Level {user.level}</Text>
+          <Text style={styles.xpText}>
+            XP: {user.xp} / {user.nextLevelXp}
+          </Text>
+
+          <View style={styles.progressBar}>
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${xpProgress * 100}%` },
+              ]}
+            />
+          </View>
+        </View>
+      </View>
+
+      {/* OVERALL PROGRESS */}
+      <View style={styles.card}>
+        <Text style={styles.subtleText}>Overall Progress</Text>
+        <Text style={styles.bigText}>42%</Text>
+
+        <View style={styles.progressBarLarge}>
+          <View style={[styles.progressFillBlue, { width: "42%" }]} />
+        </View>
+      </View>
+
+      {/* RECENT ACHIEVEMENTS */}
+      <Text style={styles.sectionTitle}>Recent Achievements</Text>
+
+      <View style={styles.card}>
+        {recent.map((item) => (
+          <View key={item.id} style={styles.recentItem}>
+            <Text style={styles.itemTitle}>{item.title}</Text>
+            <Text style={styles.itemSub}>+{item.xp} XP</Text>
+          </View>
+        ))}
+      </View>
+
+      {/* CATEGORIES */}
+      <Text style={styles.sectionTitle}>Your Categories</Text>
+
+      {categories.map((cat) => (
+        <TouchableOpacity key={cat.id} style={styles.categoryCard}>
+          <Text style={styles.itemTitle}>{cat.name}</Text>
+          <Text style={styles.itemSub}>{cat.progress}</Text>
+        </TouchableOpacity>
+      ))}
+
+      {/* CREATE LIST */}
+      <TouchableOpacity style={styles.primaryButton}>
+        <Text style={styles.primaryButtonText}>Create Custom List</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
+
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#0D0F15",
+    paddingHorizontal: 16,
+    paddingVertical: 24,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 24,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+  },
+
+  headerInfo: {
+    marginLeft: 16,
+    flex: 1,
+  },
+
+  levelText: {
+    color: "#FFFFFF",
+    fontSize: 20,
+    fontWeight: "700",
+  },
+
+  xpText: {
+    color: "#9CA3AF",
+    fontSize: 12,
+    marginTop: 2,
+  },
+
+  progressBar: {
+    height: 6,
+    backgroundColor: "#374151",
+    borderRadius: 6,
+    marginTop: 6,
+    overflow: "hidden",
+  },
+
+  progressBarLarge: {
+    height: 10,
+    backgroundColor: "#374151",
+    borderRadius: 10,
+    marginTop: 12,
+    overflow: "hidden",
+  },
+
+  progressFill: {
+    height: "100%",
+    backgroundColor: "#4ADE80",
+  },
+
+  progressFillBlue: {
+    height: "100%",
+    backgroundColor: "#3B82F6",
+  },
+
+  card: {
+    backgroundColor: "#151822",
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 24,
+  },
+
+  sectionTitle: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 12,
+  },
+
+  subtleText: {
+    color: "#9CA3AF",
+    fontSize: 12,
+  },
+
+  bigText: {
+    color: "#FFFFFF",
+    fontSize: 32,
+    fontWeight: "700",
+    marginTop: 4,
+  },
+
+  recentItem: {
+    marginBottom: 12,
+  },
+
+  itemTitle: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  itemSub: {
+    color: "#9CA3AF",
+    fontSize: 12,
+  },
+
+  categoryCard: {
+    backgroundColor: "#151822",
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
+  },
+
+  primaryButton: {
+    backgroundColor: "#2563EB",
+    borderRadius: 16,
+    paddingVertical: 16,
+    marginTop: 8,
+  },
+
+  primaryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+    textAlign: "center",
   },
 });
+
